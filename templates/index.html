@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GiftMatch 🎁</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+        
+        header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+        
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .form-row.three-col {
+            grid-template-columns: 1fr 1fr 1fr;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+        
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #333;
+            font-size: 0.9rem;
+        }
+        
+        select, input, textarea {
+            width: 100%;
+            padding: 10px 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: border-color 0.2s;
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+        
+        select:focus, input:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: #f5f5f5;
+            padding: 6px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .checkbox-item:hover {
+            background: #e8e8e8;
+        }
+        
+        .checkbox-item input {
+            width: auto;
+            margin: 0;
+        }
+        
+        .checkbox-item label {
+            margin: 0;
+            font-weight: 500;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+        
+        .checkbox-item input:checked + label {
+            color: #667eea;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .results {
+            display: none;
+        }
+        
+        .results.show {
+            display: block;
+        }
+        
+        .summary {
+            font-size: 1.2rem;
+            color: #667eea;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .recommendation {
+            padding: 20px;
+            border: 2px solid #f0f0f0;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        
+        .recommendation:hover {
+            border-color: #667eea;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.1);
+        }
+        
+        .rec-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+        
+        .rec-rank {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+        }
+        
+        .rec-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #333;
+            flex-grow: 1;
+            margin: 0 15px;
+        }
+        
+        .rec-price {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #667eea;
+        }
+        
+        .rec-meta {
+            display: flex;
+            gap: 15px;
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+        
+        .rec-rationale {
+            color: #555;
+            line-height: 1.5;
+            margin-bottom: 10px;
+        }
+        
+        .rec-highlights {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        
+        .highlight {
+            background: #f0f4ff;
+            color: #667eea;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        
+        .error {
+            background: #fee;
+            border: 2px solid #fcc;
+            color: #c00;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        
+        .loading::after {
+            content: '';
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #667eea;
+            border-radius: 50%;
+            border-top-color: transparent;
+            animation: spin 1s linear infinite;
+            margin-left: 10px;
+            vertical-align: middle;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .confidence {
+            font-size: 0.75rem;
+            padding: 2px 8px;
+            border-radius: 4px;
+            margin-left: 10px;
+        }
+        
+        .confidence.high {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .confidence.medium {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .confidence.low {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .price-range {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .price-range span {
+            color: #666;
+        }
+        
+        .price-range input {
+            width: 100px;
+        }
+        
+        @media (max-width: 600px) {
+            .form-row, .form-row.three-col {
+                grid-template-columns: 1fr;
+            }
+            
+            .price-range {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .price-range input {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎁 GiftMatch</h1>
+            <p>AI-powered personalized gift recommendations</p>
+        </header>
+        
+        <div class="card">
+            <form id="giftForm">
+                <!-- Recipient Info Section -->
+                <div class="section-title">👤 Recipient Information</div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="name">Name</label>
+                        <input type="text" id="name" placeholder="e.g., Sarah" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="age">Age</label>
+                        <input type="number" id="age" min="1" max="120" placeholder="e.g., 30">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="gender">Gender</label>
+                        <select id="gender">
+                            <option value="">Any / Not specified</option>
+                            <option value="female">Female</option>
+                            <option value="male">Male</option>
+                            <option value="non-binary">Non-binary</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="location">Location</label>
+                        <input type="text" id="location" placeholder="e.g., New York, USA">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="hobbies">Hobbies & Interests</label>
+                    <textarea id="hobbies" placeholder="e.g., cooking, gardening, yoga, tech gadgets, reading..."></textarea>
+                </div>
+                
+                <!-- Preferences Section -->
+                <div class="section-title">⚙️ Preferences</div>
+                
+                <div class="form-group">
+                    <label>Food / Dietary Preferences</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="pref_glutenfree" value="gluten-free">
+                            <label for="pref_glutenfree">Gluten-Free</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="pref_vegan" value="vegan">
+                            <label for="pref_vegan">Vegan</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="pref_organic" value="organic">
+                            <label for="pref_organic">Organic</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="pref_nongmo" value="non-gmo">
+                            <label for="pref_nongmo">Non-GMO</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="pref_sugarfree" value="sugar-free">
+                            <label for="pref_sugarfree">Sugar-Free</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="pref_kosher" value="kosher">
+                            <label for="pref_kosher">Kosher</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="pref_halal" value="halal">
+                            <label for="pref_halal">Halal</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="pref_nutfree" value="nut-free">
+                            <label for="pref_nutfree">Nut-Free</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Preferred Colors</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="color_black" value="black">
+                            <label for="color_black">Black</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="color_white" value="white">
+                            <label for="color_white">White</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="color_blue" value="blue">
+                            <label for="color_blue">Blue</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="color_red" value="red">
+                            <label for="color_red">Red</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="color_green" value="green">
+                            <label for="color_green">Green</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="color_pink" value="pink">
+                            <label for="color_pink">Pink</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="color_purple" value="purple">
+                            <label for="color_purple">Purple</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="color_neutral" value="neutral">
+                            <label for="color_neutral">Neutral/Earth Tones</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Preferred Sizes (for clothing/wearables)</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="size_xs" value="XS">
+                            <label for="size_xs">XS</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="size_s" value="S">
+                            <label for="size_s">S</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="size_m" value="M">
+                            <label for="size_m">M</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="size_l" value="L">
+                            <label for="size_l">L</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="size_xl" value="XL">
+                            <label for="size_xl">XL</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="size_xxl" value="XXL">
+                            <label for="size_xxl">XXL</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Gift Parameters Section -->
+                <div class="section-title">🎁 Gift Parameters</div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="occasion">Occasion</label>
+                        <select id="occasion" required>
+                            <option value="birthday">🎂 Birthday</option>
+                            <option value="wedding">💒 Wedding</option>
+                            <option value="graduation">🎓 Graduation</option>
+                            <option value="holiday">🎄 Holiday</option>
+                            <option value="anniversary">💕 Anniversary</option>
+                            <option value="valentines">❤️ Valentine's Day</option>
+                            <option value="mothers_day">👩 Mother's Day</option>
+                            <option value="fathers_day">👨 Father's Day</option>
+                            <option value="baby_shower">👶 Baby Shower</option>
+                            <option value="housewarming">🏠 Housewarming</option>
+                            <option value="thank_you">🙏 Thank You</option>
+                            <option value="just_because">💝 Just Because</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="min_rating">Minimum Rating</label>
+                        <select id="min_rating">
+                            <option value="0">Any rating</option>
+                            <option value="3">3+ stars</option>
+                            <option value="4">4+ stars</option>
+                            <option value="4.5">4.5+ stars (Best sellers)</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Price Range ($)</label>
+                        <div class="price-range">
+                            <input type="number" id="budget_min" min="0" value="25" placeholder="Min">
+                            <span>to</span>
+                            <input type="number" id="budget_max" min="0" value="100" placeholder="Max">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="max_shipping">Max Shipping Time</label>
+                        <select id="max_shipping">
+                            <option value="3">Fast (1-3 days)</option>
+                            <option value="7" selected>Standard (up to 7 days)</option>
+                            <option value="14">Extended (up to 2 weeks)</option>
+                            <option value="30">Any shipping time</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn" id="submitBtn">
+                    Find Perfect Gifts ✨
+                </button>
+            </form>
+        </div>
+        
+        <div class="card results" id="results">
+            <div id="resultsContent"></div>
+        </div>
+    </div>
+    
+    <script>
+        // Helper to get checked values from checkbox groups
+        function getCheckedValues(prefix) {
+            const checkboxes = document.querySelectorAll(`input[id^="${prefix}"]:checked`);
+            return Array.from(checkboxes).map(cb => cb.value);
+        }
+        
+        document.getElementById('giftForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const btn = document.getElementById('submitBtn');
+            const results = document.getElementById('results');
+            const content = document.getElementById('resultsContent');
+            
+            btn.disabled = true;
+            btn.textContent = 'Finding gifts...';
+            results.classList.add('show');
+            content.innerHTML = '<div class="loading">Searching for perfect gifts</div>';
+            
+            try {
+                const response = await fetch('/api/recommend', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        // Recipient info
+                        name: document.getElementById('name').value,
+                        age: document.getElementById('age').value,
+                        gender: document.getElementById('gender').value,
+                        location: document.getElementById('location').value,
+                        hobbies: document.getElementById('hobbies').value,
+                        
+                        // Preferences
+                        food_preferences: getCheckedValues('pref_'),
+                        preferred_colors: getCheckedValues('color_'),
+                        preferred_sizes: getCheckedValues('size_'),
+                        
+                        // Gift parameters
+                        occasion: document.getElementById('occasion').value,
+                        min_rating: document.getElementById('min_rating').value,
+                        budget_min: document.getElementById('budget_min').value,
+                        budget_max: document.getElementById('budget_max').value,
+                        max_shipping_days: document.getElementById('max_shipping').value
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    let html = `<div class="summary">${data.summary}</div>`;
+                    
+                    data.recommendations.forEach(rec => {
+                        const confidenceClass = rec.confidence.toLowerCase();
+                        html += `
+                            <div class="recommendation">
+                                <div class="rec-header">
+                                    <span class="rec-rank">${rec.rank}</span>
+                                    <span class="rec-name">
+                                        ${rec.name}
+                                        <span class="confidence ${confidenceClass}">${rec.confidence}</span>
+                                    </span>
+                                    <span class="rec-price">${rec.price}</span>
+                                </div>
+                                <div class="rec-meta">
+                                    <span>📍 ${rec.retailer}</span>
+                                    <span>🚚 ${rec.delivery}</span>
+                                </div>
+                                <div class="rec-rationale">💡 ${rec.rationale}</div>
+                                <div class="rec-highlights">
+                                    ${rec.highlights.map(h => `<span class="highlight">${h}</span>`).join('')}
+                                </div>
+                            </div>
+                        `;
+                    });
+                    
+                    content.innerHTML = html;
+                } else {
+                    content.innerHTML = `<div class="error">❌ ${data.error}</div>`;
+                }
+            } catch (err) {
+                content.innerHTML = `<div class="error">❌ Error: ${err.message}</div>`;
+            }
+            
+            btn.disabled = false;
+            btn.textContent = 'Find Perfect Gifts ✨';
+        });
+    </script>
+</body>
+</html>
